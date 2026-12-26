@@ -1,0 +1,16 @@
+{
+  "name": "multi-agent-research-copilot",
+  "version": "1.0.0",
+  "description": "Deterministic Scout/Blue/Red/Arbiter pipeline with human approval gate",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "start": "python3 -m http.server 8000"
+  },
+  "license": "MIT",
+  "author": "Fahad Samara",
+  "engines": {
+    "node": ">=20"
+  }
+}
