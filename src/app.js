@@ -133,10 +133,10 @@ function renderResults(result, { animate = false } = {}) {
   });
 
   const labels = {
-    "apply": "✅ Recommendation: apply",
-    "apply-with-caveats": "⚠️ Recommendation: apply, with caveats",
-    "skip": "⛔ Recommendation: skip this one",
-    "insufficient-data": "❓ Recommendation: insufficient data",
+    "apply": "Recommendation: apply",
+    "apply-with-caveats": "Recommendation: apply, with caveats",
+    "skip": "Recommendation: skip this one",
+    "insufficient-data": "Recommendation: insufficient data",
   };
   $("verdict-text").textContent = labels[result.verdict.recommendation] ?? result.verdict.recommendation;
   $("verdict-rationale").textContent = result.verdict.rationale;
@@ -265,7 +265,7 @@ $("approve-btn").addEventListener("click", () => {
   current.gate.approve("Approved in demo UI");
   appendNewAuditEntries();
   $("gate-message").textContent =
-    "✅ Approved by human. In production this would release the application for submission — in this demo, nothing is sent anywhere.";
+    "Approved by human. In production this would release the application for submission — in this demo, nothing is sent anywhere.";
   setGateUI();
 });
 $("reject-btn").addEventListener("click", () => {
@@ -273,7 +273,7 @@ $("reject-btn").addEventListener("click", () => {
   current.gate.reject("Rejected in demo UI");
   appendNewAuditEntries();
   $("gate-message").textContent =
-    "⛔ Rejected by human. The audit log above shows why; fix the objections or pick a better target.";
+    "Rejected by human. The audit log above shows why; fix the objections or pick a better target.";
   setGateUI();
 });
 

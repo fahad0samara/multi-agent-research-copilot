@@ -12,6 +12,8 @@ reproducible and auditable.
 > as an explicit state machine. In production, LLM calls would slot in
 > behind the same interfaces.
 
+**Fonts / network (honest trade-off):** the only network requests this page makes are to Google Fonts (`fonts.googleapis.com` stylesheet + `fonts.gstatic.com` woff2 for Inter / IBM Plex Sans Arabic / mono). That is allowed explicitly by the amended CSP in `index.html` (`style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com`); everything else is `default-src 'self'` — no API calls, no analytics, no CDN scripts. Self-hosting subset woff2 would remove even that request and is the preferred follow-up (design-system §3 option 1). If fonts fail to load, the system font stack is used.
+
 ## The pipeline
 
 | Stage | Role | What it does |
