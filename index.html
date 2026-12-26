@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Multi-Agent Job-Fit Research Copilot (simulated agents) — Fahad Samara</title>
+  <meta name="description" content="A deterministic Scout / Blue / Red / Arbiter pipeline that matches a job description against profile evidence, red-teams the case, and stops at a human approval gate. Simulated agents, full audit log, no LLM calls." />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%231e40af'/%3E%3Ccircle cx='30' cy='35' r='12' fill='%2338bdf8'/%3E%3Ccircle cx='70' cy='35' r='12' fill='%23f87171'/%3E%3Ccircle cx='50' cy='70' r='12' fill='%23facc15'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap">
+      <p class="eyebrow">Multi-agent systems · Human-in-the-loop</p>
+      <h1>Multi-Agent Job-Fit Research Copilot</h1>
+      <p class="lede">
+        Four simulated agents review a job application before a human ever sees
+        it: <strong>Scout</strong> parses the job description, <strong>Blue</strong>
+        builds the strongest honest case from evidence, <strong>Red</strong> attacks
+        it for missing evidence and overstated claims, and the <strong>Arbiter</strong>
+        issues a verdict. Nothing proceeds without human approval.
+        Deterministic rules, full audit log, zero LLM calls.
+      </p>
+      <ol class="pipeline-strip" aria-label="Pipeline stages">
+        <li>🔭 Scout</li><li aria-hidden="true">→</li>
+        <li>🔵 Blue</li><li aria-hidden="true">→</li>
+        <li>🔴 Red</li><li aria-hidden="true">→</li>
+        <li>⚖️ Arbiter</li><li aria-hidden="true">→</li>
+        <li>🧑 Human gate</li>
+      </ol>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="card" aria-labelledby="inputs-heading">
+      <h2 id="inputs-heading">Inputs</h2>
+      <p class="muted">
+        Pre-loaded with <strong>sample data</strong>: a sample AI-engineer job
+        description and a sample candidate profile modelled on the author's
+        public projects (projects, roles, certifications — no private
+        personal data). You can edit the job description and the draft pitch
+        and re-run; the profile evidence list is fixed sample data.
+      </p>
+      <div class="grid-2">
+        <div>
+          <label for="jd-input">Job description</label>
+          <textarea id="jd-input" rows="12" maxlength="8000"></textarea>
+        </div>
+        <div>
+          <label for="pitch-input">Draft pitch (Red team will audit this)</label>
+          <textarea id="pitch-input" rows="5" maxlength="2000"></textarea>
+          <h3>Sample profile evidence</h3>
+          <ul id="evidence-list" class="evidence-list"></ul>
+        </div>
+      </div>
+      <div class="row">
+        <button type="button" id="run-btn" class="primary">▶ Run pipeline</button>
+        <button type="button" id="step-btn">Step through audit log</button>
+        <button type="button" id="reset-btn">Reset sample data</button>
+        <span id="run-status" role="status" aria-live="polite"></span>
+      </div>
+    </section>
+
+    <section class="card" id="results" aria-labelledby="results-heading" hidden>
+      <h2 id="results-heading">Arbiter verdict</h2>
+      <div class="verdict-row">
+        <div class="gauge" role="img" id="gauge" aria-label="Fit score gauge">
+          <svg viewBox="0 0 120 70" width="180" height="105" aria-hidden="true">
+            <path d="M10 65 A 55 55 0 0 1 110 65" fill="none" stroke="#e2e8f0" stroke-width="12" stroke-linecap="round"/>
+            <path id="gauge-arc" d="M10 65 A 55 55 0 0 1 110 65" fill="none" stroke="#2563eb" stroke-width="12" stroke-linecap="round"
+                  stroke-dasharray="173" stroke-dashoffset="173"/>
+          </svg>
+          <div class="gauge-value" id="gauge-value">–</div>
+          <div class="gauge-label">weighted fit</div>
+        </div>
+        <div>
+          <p class="verdict" id="verdict-text"></p>
+          <p id="verdict-rationale" class="muted"></p>
+          <div class="gate" aria-labelledby="gate-heading">
+            <h3 id="gate-heading">🧑 Human gate: <span id="gate-state">pending</span></h3>
+            <p class="muted">The pipeline never submits anything. A person decides.</p>
+            <div class="row">
+              <button type="button" id="approve-btn" class="primary">Approve</button>
+              <button type="button" id="reject-btn" class="danger">Reject</button>
+            </div>
+            <p id="gate-message" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+
+      <h3>Evidence board</h3>
+      <div id="evidence-board" class="board"></div>
+
+      <div class="grid-2">
+        <div>
+          <h3>🔵 Blue — strengths</h3>
+          <ul id="strengths" class="plain-list"></ul>
+        </div>
+        <div>
+          <h3>🔴 Red — objections</h3>
+          <ul id="objections" class="plain-list"></ul>
+        </div>
+      </div>
+
+      <h3>Audit log</h3>
+      <ol id="audit-log" class="audit-log" aria-label="Pipeline audit log"></ol>
+    </section>
+
+    <section class="card" aria-labelledby="how-heading">
+      <h2 id="how-heading">How it works &amp; limitations</h2>
+      <div class="grid-2">
+        <div>
+          <h3>Design</h3>
+          <ul>
+            <li><strong>Evidence-weighted matching:</strong> a shipped project (1.0) outweighs a role (0.9), a certification (0.6) and a bare skill-list claim (0.4). “Must have” JD lines weigh more than “nice to have”.</li>
+            <li><strong>Adversarial review:</strong> Red flags requirements with no evidence, weakly-evidenced skills, and pitch superlatives (“world-class expert”, “15+ years”) that no evidence entry supports.</li>
+            <li><strong>Human gate:</strong> an explicit state machine (pending → approved/rejected) with private state. Illegal transitions throw; decisions and resets are appended to the audit log; nothing is auto-submitted.</li>
+            <li><strong>Deterministic:</strong> same inputs + same clock ⇒ identical audit log. That makes the system testable — the Node test suites cover matcher, pipeline and gate.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Limitations</h3>
+          <ul>
+            <li>Agents are <strong>simulated with rules</strong>, not LLMs. The architecture (roles, audit log, gate) is the transferable part; production would swap in model calls behind the same interfaces.</li>
+            <li>Skill matching is dictionary-based: synonyms outside the dictionary are missed, and depth of experience is approximated by evidence kind, not judged semantically. Capitalised requirement terms the dictionary does not know (e.g. COBOL, Zig) are flagged as <em>unassessed requirements</em> and cap the verdict, but an unknown skill written in lowercase cannot be detected.</li>
+            <li>Fit score is a triage signal, not a hiring decision. The human gate exists precisely because of that.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap site-footer">
+    <p>Built by <strong>Fahad Samara</strong> · Vanilla JS, zero dependencies, sample profile data · MIT licence</p>
+  </footer>
+
+  <noscript><p class="wrap">This demo needs JavaScript: the pipeline runs entirely in your browser. The logic is also covered by Node tests (<code>node --test</code>) in the repository.</p></noscript>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
